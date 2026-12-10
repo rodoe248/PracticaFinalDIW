@@ -1,0 +1,14 @@
+{
+  "name": "practicafinal",
+  "version": "1.0.0",
+  "description": "Sistema Web de Control Financiero y Cuotas de Asociación",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
