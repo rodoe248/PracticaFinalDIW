@@ -1,9 +1,10 @@
 import express from 'express';
 import { pool } from './db.js';
 import { rutaNoEncontrada, manejadorErrores } from './middleware/errores.js';
+import { requiereSesion, requiereRol } from './middleware/auth.js';
 import authRoutes from './routes/auth.routes.js';
+import portalRoutes from './routes/portal.routes.js';
 
-// Sin clave secreta no se pueden firmar tokens: mejor no arrancar
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error('Falta JWT_SECRET en .env (mínimo 32 caracteres).');
   process.exit(1);
@@ -15,7 +16,7 @@ const PORT = Number(process.env.PORT) || 3000;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
 
-// ---------- Rutas ----------
+// ---------- Rutas públicas ----------
 app.get('/api/salud', async (req, res) => {
   try {
     const [filas] = await pool.query(
@@ -31,6 +32,9 @@ app.get('/api/salud', async (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+
+// ---------- Rutas del MIEMBRO ----------
+app.use('/api/portal', requiereSesion, requiereRol('MIEMBRO'), portalRoutes);
 
 // ---------- Siempre al final: 404 y errores ----------
 app.use('/api', rutaNoEncontrada);

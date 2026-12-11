@@ -71,3 +71,36 @@ Authorization: Bearer {{loginAdmin.response.body.token}}x
 ### 11. Token sin la palabra Bearer
 GET {{base}}/api/auth/yo
 Authorization: {{loginAdmin.response.body.token}}
+
+### 12. Login de Bruno (otro socio)
+# @name loginBruno
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "bruno@correo.mx",
+  "password": "Socio123*"
+}
+
+### 13. Ana consulta su estado de cuenta
+GET {{base}}/api/portal/estado-cuenta
+Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 14. Bruno consulta su estado de cuenta
+GET {{base}}/api/portal/estado-cuenta
+Authorization: Bearer {{loginBruno.response.body.token}}
+
+### 15. IDOR: Ana intenta pedir la cuenta de Bruno (id 3) en la query
+GET {{base}}/api/portal/estado-cuenta?id_usuario=3
+Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 16. IDOR: Ana intenta pedir la cuenta de Bruno (id 3) en la ruta
+GET {{base}}/api/portal/estado-cuenta/3
+Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 17. El administrador intenta entrar al portal de socios
+GET {{base}}/api/portal/estado-cuenta
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 18. Sin token
+GET {{base}}/api/portal/estado-cuenta
