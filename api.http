@@ -362,3 +362,139 @@ Content-Type: application/json
 ### 50. Ana ve su estado de cuenta con los cargos nuevos
 GET {{base}}/api/portal/estado-cuenta
 Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 51. Bruno paga: liquida octubre (250) y abona 100 a noviembre
+# @name pagoBruno1
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 3,
+  "metodo_pago": "TRANSFERENCIA",
+  "referencia": "SPEI-551001",
+  "abonos": [
+    { "id_cargo": 3, "monto": 250 },
+    { "id_cargo": 4, "monto": 100 }
+  ]
+}
+
+### 52. Segunda parcialidad: Bruno liquida noviembre (400 restantes)
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 3,
+  "metodo_pago": "EFECTIVO",
+  "abonos": [
+    { "id_cargo": 4, "monto": 400 }
+  ]
+}
+
+### 53. Abono mayor al saldo (cargo 8 debe 300) → 400
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 3,
+  "metodo_pago": "EFECTIVO",
+  "abonos": [
+    { "id_cargo": 8, "monto": 500 }
+  ]
+}
+
+### 54. Un abono válido + uno a un cargo de Ana → 400 y NO se guarda nada
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 3,
+  "metodo_pago": "EFECTIVO",
+  "abonos": [
+    { "id_cargo": 8, "monto": 100 },
+    { "id_cargo": 7, "monto": 50 }
+  ]
+}
+
+### 55. Abono a un cargo ya liquidado (cargo 1 de Ana) → 400
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 2,
+  "metodo_pago": "EFECTIVO",
+  "abonos": [
+    { "id_cargo": 1, "monto": 10 }
+  ]
+}
+
+### 56. El mismo cargo dos veces en un recibo → 400
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 3,
+  "metodo_pago": "EFECTIVO",
+  "abonos": [
+    { "id_cargo": 8, "monto": 200 },
+    { "id_cargo": 8, "monto": 200 }
+  ]
+}
+
+### 57. Método de pago inválido → 400
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 3,
+  "metodo_pago": "BITCOIN",
+  "abonos": [
+    { "id_cargo": 8, "monto": 100 }
+  ]
+}
+
+### 58. Sin abonos → 400
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 3,
+  "metodo_pago": "EFECTIVO",
+  "abonos": []
+}
+
+### 59. Ana intenta registrarse un pago → 403
+POST {{base}}/api/pagos
+Authorization: Bearer {{loginSocio.response.body.token}}
+Content-Type: application/json
+
+{
+  "id_usuario": 2,
+  "metodo_pago": "EFECTIVO",
+  "abonos": [
+    { "id_cargo": 7, "monto": 300 }
+  ]
+}
+
+### 60. Listar todos los recibos
+GET {{base}}/api/pagos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 61. Recibos de noviembre 2026
+GET {{base}}/api/pagos?desde=2026-11-01&hasta=2026-11-30
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 62. Detalle del primer recibo de Bruno
+GET {{base}}/api/pagos/{{pagoBruno1.response.body.pago.id_pago}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 63. Bruno ve sus abonos en su portal
+GET {{base}}/api/portal/estado-cuenta
+Authorization: Bearer {{loginBruno.response.body.token}}
