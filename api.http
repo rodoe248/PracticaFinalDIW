@@ -1,6 +1,7 @@
 @base = http://localhost:3000
 
 ### 1. Login correcto (administrador)
+# @name loginAdmin
 POST {{base}}/api/auth/login
 Content-Type: application/json
 
@@ -10,6 +11,7 @@ Content-Type: application/json
 }
 
 ### 2. Login correcto (socio), con mayúsculas y espacios en el correo
+# @name loginSocio
 POST {{base}}/api/auth/login
 Content-Type: application/json
 
@@ -50,3 +52,22 @@ Content-Type: application/json
   "correo": "' OR '1'='1",
   "password": "' OR '1'='1"
 }
+
+### 7. ¿Quién soy? (administrador)
+GET {{base}}/api/auth/yo
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 8. ¿Quién soy? (socio)
+GET {{base}}/api/auth/yo
+Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 9. Sin token
+GET {{base}}/api/auth/yo
+
+### 10. Token alterado (se le agregó una letra al final)
+GET {{base}}/api/auth/yo
+Authorization: Bearer {{loginAdmin.response.body.token}}x
+
+### 11. Token sin la palabra Bearer
+GET {{base}}/api/auth/yo
+Authorization: {{loginAdmin.response.body.token}}
