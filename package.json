@@ -4,13 +4,15 @@
   "description": "Sistema Web de Control Financiero y Cuotas de Asociación",
   "type": "module",
   "main": "src/server.js",
-"scripts": {
-  "start": "node --env-file=.env src/server.js",
-  "dev": "node --watch --env-file=.env src/server.js",
-  "test": "node --test"
-},
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "test": "node --test"
+  },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.26.6"
   }
 }

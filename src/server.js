@@ -1,6 +1,13 @@
 import express from 'express';
 import { pool } from './db.js';
 import { rutaNoEncontrada, manejadorErrores } from './middleware/errores.js';
+import authRoutes from './routes/auth.routes.js';
+
+// Sin clave secreta no se pueden firmar tokens: mejor no arrancar
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('Falta JWT_SECRET en .env (mínimo 32 caracteres).');
+  process.exit(1);
+}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -22,6 +29,8 @@ app.get('/api/salud', async (req, res) => {
     res.status(503).json({ estado: 'error', mensaje: 'La base de datos no responde' });
   }
 });
+
+app.use('/api/auth', authRoutes);
 
 // ---------- Siempre al final: 404 y errores ----------
 app.use('/api', rutaNoEncontrada);

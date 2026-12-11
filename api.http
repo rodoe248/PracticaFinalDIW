@@ -1,0 +1,52 @@
+@base = http://localhost:3000
+
+### 1. Login correcto (administrador)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "admin@asociacion.mx",
+  "password": "Admin123*"
+}
+
+### 2. Login correcto (socio), con mayúsculas y espacios en el correo
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "  Ana@Correo.MX ",
+  "password": "Socio123*"
+}
+
+### 3. Contraseña incorrecta
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "admin@asociacion.mx",
+  "password": "otra"
+}
+
+### 4. Correo que no existe
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "nadie@correo.mx",
+  "password": "Admin123*"
+}
+
+### 5. Campos vacíos
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{}
+
+### 6. Intento de inyección SQL
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "' OR '1'='1",
+  "password": "' OR '1'='1"
+}
