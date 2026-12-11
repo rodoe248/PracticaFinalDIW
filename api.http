@@ -104,3 +104,143 @@ Authorization: Bearer {{loginAdmin.response.body.token}}
 
 ### 18. Sin token
 GET {{base}}/api/portal/estado-cuenta
+
+### 19. Listar socios (admin)
+GET {{base}}/api/miembros
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 20. Listar socios (Ana) → debe ser 403
+GET {{base}}/api/miembros
+Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 21. Alta de nueva socia
+# @name altaDiana
+POST {{base}}/api/miembros
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "numero_socio": "SOC-004",
+  "nombre_completo": "Diana Ruiz Paz",
+  "correo": "Diana@Correo.mx",
+  "password": "Diana2026*",
+  "cuota_mensual_base": 400
+}
+
+### 22. Alta repetida (mismo correo y número) → 409
+POST {{base}}/api/miembros
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "numero_socio": "SOC-004",
+  "nombre_completo": "Diana Repetida",
+  "correo": "diana@correo.mx",
+  "password": "Diana2026*",
+  "cuota_mensual_base": 400
+}
+
+### 23. Alta con correo inválido → 400
+POST {{base}}/api/miembros
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "numero_socio": "SOC-099",
+  "nombre_completo": "Prueba",
+  "correo": "sin-arroba",
+  "password": "Prueba2026*",
+  "cuota_mensual_base": 100
+}
+
+### 24. Alta con contraseña corta → 400
+POST {{base}}/api/miembros
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "numero_socio": "SOC-099",
+  "nombre_completo": "Prueba",
+  "correo": "prueba@correo.mx",
+  "password": "123",
+  "cuota_mensual_base": 100
+}
+
+### 25. Diana inicia sesión con la contraseña que le asignó el admin
+# @name loginDiana
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "diana@correo.mx",
+  "password": "Diana2026*"
+}
+
+### 26. Diana ve su estado de cuenta (todavía sin cargos)
+GET {{base}}/api/portal/estado-cuenta
+Authorization: Bearer {{loginDiana.response.body.token}}
+
+### 27. Cambiar solo la cuota de Diana
+PATCH {{base}}/api/miembros/{{altaDiana.response.body.id_usuario}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "cuota_mensual_base": 450
+}
+
+### 28. Desactivar a Diana
+PATCH {{base}}/api/miembros/{{altaDiana.response.body.id_usuario}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "activo": false
+}
+
+### 29. Diana inactiva intenta iniciar sesión → 401
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "diana@correo.mx",
+  "password": "Diana2026*"
+}
+
+### 30. Diana inactiva usa su token anterior en /yo → 401
+GET {{base}}/api/auth/yo
+Authorization: Bearer {{loginDiana.response.body.token}}
+
+### 31. Reactivar a Diana
+PATCH {{base}}/api/miembros/{{altaDiana.response.body.id_usuario}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "activo": true
+}
+
+### 32. "activo" como texto → 400
+PATCH {{base}}/api/miembros/{{altaDiana.response.body.id_usuario}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "activo": "false"
+}
+
+### 33. Admin ve el estado de cuenta de Bruno (id 3)
+GET {{base}}/api/miembros/3/estado-cuenta
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 34. Estado de cuenta de un id que no existe → 404
+GET {{base}}/api/miembros/999/estado-cuenta
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 35. Estado de cuenta con id inválido → 400
+GET {{base}}/api/miembros/abc/estado-cuenta
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 36. Ana intenta usar la ruta del admin para ver a Bruno → 403
+GET {{base}}/api/miembros/3/estado-cuenta
+Authorization: Bearer {{loginSocio.response.body.token}}
