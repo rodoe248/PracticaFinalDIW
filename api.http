@@ -244,3 +244,121 @@ Authorization: Bearer {{loginAdmin.response.body.token}}
 ### 36. Ana intenta usar la ruta del admin para ver a Bruno → 403
 GET {{base}}/api/miembros/3/estado-cuenta
 Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 37. Generar cuota de diciembre 2026 para todos
+POST {{base}}/api/cargos/mensuales
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "mes": 12,
+  "anio": 2026,
+  "fecha_vencimiento": "2026-12-20"
+}
+
+### 38. Repetir la misma cuota → debe generar 0
+POST {{base}}/api/cargos/mensuales
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "mes": 12,
+  "anio": 2026
+}
+
+### 39. Mes inválido → 400
+POST {{base}}/api/cargos/mensuales
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "mes": 13,
+  "anio": 2026
+}
+
+### 40. Cargo extraordinario a todo el padrón
+POST {{base}}/api/cargos/extraordinarios
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Cooperación posada 2026",
+  "monto": 200,
+  "fecha_vencimiento": "2026-12-18",
+  "todos": true
+}
+
+### 41. Cargo extraordinario solo a Bruno (multa)
+POST {{base}}/api/cargos/extraordinarios
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Multa por inasistencia a asamblea",
+  "monto": 100.50,
+  "id_usuario": 3
+}
+
+### 42. Cargo al administrador (id 1) → 404
+POST {{base}}/api/cargos/extraordinarios
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Prueba",
+  "monto": 50,
+  "id_usuario": 1
+}
+
+### 43. Monto en cero → 400
+POST {{base}}/api/cargos/extraordinarios
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Prueba",
+  "monto": 0,
+  "todos": true
+}
+
+### 44. Vencimiento en el pasado → 400
+POST {{base}}/api/cargos/extraordinarios
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Prueba",
+  "monto": 50,
+  "id_usuario": 3,
+  "fecha_vencimiento": "2020-01-01"
+}
+
+### 45. Listar todos los cargos
+GET {{base}}/api/cargos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 46. Solo los pendientes de Bruno
+GET {{base}}/api/cargos?id_usuario=3&estatus=PENDIENTE
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 47. Solo los extraordinarios
+GET {{base}}/api/cargos?tipo=EXTRAORDINARIO
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 48. Estatus inventado → 400
+GET {{base}}/api/cargos?estatus=PAGADO
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 49. Ana intenta generar cuotas → 403
+POST {{base}}/api/cargos/mensuales
+Authorization: Bearer {{loginSocio.response.body.token}}
+Content-Type: application/json
+
+{
+  "mes": 1,
+  "anio": 2027
+}
+
+### 50. Ana ve su estado de cuenta con los cargos nuevos
+GET {{base}}/api/portal/estado-cuenta
+Authorization: Bearer {{loginSocio.response.body.token}}
