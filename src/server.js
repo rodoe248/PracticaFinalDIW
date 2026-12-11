@@ -1,11 +1,14 @@
 import express from 'express';
 import { pool } from './db.js';
+import { rutaNoEncontrada, manejadorErrores } from './middleware/errores.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
 
+// ---------- Rutas ----------
 app.get('/api/salud', async (req, res) => {
   try {
     const [filas] = await pool.query(
@@ -20,6 +23,11 @@ app.get('/api/salud', async (req, res) => {
   }
 });
 
+// ---------- Siempre al final: 404 y errores ----------
+app.use('/api', rutaNoEncontrada);
+app.use(manejadorErrores);
+
+// ---------- Arranque ----------
 try {
   await pool.query('SELECT 1');
   app.listen(PORT, () => {
