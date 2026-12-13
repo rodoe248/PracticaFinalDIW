@@ -498,3 +498,97 @@ Authorization: Bearer {{loginAdmin.response.body.token}}
 ### 63. Bruno ve sus abonos en su portal
 GET {{base}}/api/portal/estado-cuenta
 Authorization: Bearer {{loginBruno.response.body.token}}
+
+### 64. Tablero ANTES del egreso
+# @name tableroAntes
+GET {{base}}/api/dashboard
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 65. Registrar un egreso de hoy
+# @name egreso1
+POST {{base}}/api/egresos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Pintura para fachada del salón",
+  "categoria": "Mantenimiento",
+  "monto": 450,
+  "comprobante_ref": "FAC-B7731"
+}
+
+### 66. Tablero DESPUÉS del egreso
+GET {{base}}/api/dashboard
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 67. Egreso con fecha pasada
+POST {{base}}/api/egresos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Hojas y plumas",
+  "categoria": "Papelería",
+  "monto": 85.50,
+  "fecha_egreso": "2026-12-01"
+}
+
+### 68. Egreso con fecha futura → 400
+POST {{base}}/api/egresos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Prueba",
+  "categoria": "Otros",
+  "monto": 10,
+  "fecha_egreso": "2030-01-01"
+}
+
+### 69. Monto negativo → 400
+POST {{base}}/api/egresos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Prueba",
+  "categoria": "Otros",
+  "monto": -100
+}
+
+### 70. Sin categoría → 400
+POST {{base}}/api/egresos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Prueba",
+  "monto": 10
+}
+
+### 71. Listar todos los egresos
+GET {{base}}/api/egresos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 72. Egresos de diciembre 2026
+GET {{base}}/api/egresos?desde=2026-12-01&hasta=2026-12-31
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 73. Solo egresos de Mantenimiento
+GET {{base}}/api/egresos?categoria=Mantenimiento
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 74. Ana intenta ver el tablero → 403
+GET {{base}}/api/dashboard
+Authorization: Bearer {{loginSocio.response.body.token}}
+
+### 75. Ana intenta registrar un egreso → 403
+POST {{base}}/api/egresos
+Authorization: Bearer {{loginSocio.response.body.token}}
+Content-Type: application/json
+
+{
+  "concepto": "Prueba",
+  "categoria": "Otros",
+  "monto": 10
+}
