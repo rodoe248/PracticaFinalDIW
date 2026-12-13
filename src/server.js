@@ -9,6 +9,7 @@ import cargosRoutes from './routes/cargos.routes.js';
 import pagosRoutes from './routes/pagos.routes.js';
 import egresosRoutes from './routes/egresos.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import corteRoutes from './routes/corte.routes.js';
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   console.error('Falta JWT_SECRET en .env (mínimo 32 caracteres).');
@@ -48,6 +49,7 @@ app.use('/api/miembros', soloAdmin, miembrosRoutes);
 app.use('/api/cargos', soloAdmin, cargosRoutes);
 app.use('/api/pagos', soloAdmin, pagosRoutes);
 app.use('/api/egresos', soloAdmin, egresosRoutes);
+app.use('/api/corte', soloAdmin, corteRoutes);
 
 // ---------- Siempre al final: 404 y errores ----------
 app.use('/api', rutaNoEncontrada);
