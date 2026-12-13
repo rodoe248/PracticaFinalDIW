@@ -1,4 +1,6 @@
 import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pool } from './db.js';
 import { rutaNoEncontrada, manejadorErrores } from './middleware/errores.js';
 import { requiereSesion, requiereRol } from './middleware/auth.js';
@@ -19,8 +21,12 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
+// Ruta absoluta de la carpeta public/ (está un nivel arriba de src/)
+const carpetaPublic = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
+app.use(express.static(carpetaPublic));
 
 // ---------- Rutas públicas ----------
 app.get('/api/salud', async (req, res) => {
