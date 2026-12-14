@@ -5,10 +5,11 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "start": "node --env-file=.env src/server.js",
-    "dev": "node --watch --env-file=.env src/server.js",
-    "test": "node --test"
-  },
+  "start": "node --env-file=.env src/server.js",
+  "dev": "node --watch --env-file=.env src/server.js",
+  "test": "node --test",
+  "probar": "node scripts/probar.js"
+},
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
