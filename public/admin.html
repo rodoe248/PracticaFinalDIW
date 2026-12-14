@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración — Asociación</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <span class="titulo">Control Financiero · Administración</span>
+    <span class="usuario">
+      <span id="nombre-usuario"></span>
+      <button class="btn chico claro" id="salir">Cerrar sesión</button>
+    </span>
+  </header>
+
+  <nav class="pestanas" id="pestanas">
+    <button data-seccion="tablero" class="activa">Tablero</button>
+    <button data-seccion="miembros">Miembros</button>
+    <button data-seccion="cargos">Cargos</button>
+    <button data-seccion="pagos">Registrar pago</button>
+    <button data-seccion="egresos">Egresos</button>
+    <button data-seccion="corte">Corte de caja</button>
+  </nav>
+
+  <main>
+    <!-- ==================== TABLERO ==================== -->
+    <section id="s-tablero">
+      <div class="indicadores">
+        <div class="indicador"><div class="etiqueta">Total recaudado (histórico)</div><div class="valor positivo" id="d-recaudado">—</div></div>
+        <div class="indicador"><div class="etiqueta">Total gastado (histórico)</div><div class="valor negativo" id="d-gastado">—</div></div>
+        <div class="indicador destacado"><div class="etiqueta">Saldo neto disponible</div><div class="valor" id="d-disponible">—</div></div>
+        <div class="indicador"><div class="etiqueta">Adeudo de socios</div><div class="valor" id="d-adeudo">—</div></div>
+        <div class="indicador"><div class="etiqueta">Miembros activos</div><div class="valor" id="d-miembros">—</div></div>
+      </div>
+      <div class="dos-columnas">
+        <div class="tarjeta">
+          <h3>Últimos pagos</h3>
+          <table>
+            <thead><tr><th>Recibo</th><th>Fecha</th><th>Miembro</th><th class="num">Monto</th></tr></thead>
+            <tbody id="d-pagos"></tbody>
+          </table>
+        </div>
+        <div class="tarjeta">
+          <h3>Últimos egresos</h3>
+          <table>
+            <thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="num">Monto</th></tr></thead>
+            <tbody id="d-egresos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MIEMBROS ==================== -->
+    <section id="s-miembros" class="oculto">
+      <div class="tarjeta">
+        <h3 id="m-titulo-form">Alta de miembro</h3>
+        <form id="f-miembro">
+          <input type="hidden" name="id_usuario">
+          <div class="fila">
+            <div class="campo"><label>No. de socio</label><input name="numero_socio" maxlength="20" required></div>
+            <div class="campo"><label>Nombre completo</label><input name="nombre_completo" maxlength="120" required></div>
+            <div class="campo"><label>Correo</label><input name="correo" type="email" maxlength="100" required></div>
+          </div>
+          <div class="fila">
+            <div class="campo"><label>Cuota mensual</label><input name="cuota_mensual_base" type="number" min="0" step="0.01" required></div>
+            <div class="campo"><label id="m-label-pass">Contraseña (mín. 8)</label><input name="password" type="password" minlength="8"></div>
+            <div class="campo check"><input type="checkbox" name="activo" id="m-activo" checked><label for="m-activo">Activo</label></div>
+          </div>
+          <div class="acciones">
+            <button class="btn" type="submit">Guardar</button>
+            <button class="btn secundario" type="button" id="m-cancelar">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Padrón de miembros</h3>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>No. socio</th><th>Nombre</th><th>Correo</th><th class="num">Cuota</th><th class="num">Adeudo</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="t-miembros"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tarjeta oculto" id="m-estado">
+        <div class="acciones" style="justify-content: space-between">
+          <h3 id="m-estado-titulo"></h3>
+          <button class="btn chico secundario" id="m-estado-cerrar">Cerrar</button>
+        </div>
+        <div class="indicadores" id="m-estado-resumen"></div>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>#</th><th>Concepto</th><th>Emisión</th><th class="num">Importe</th><th class="num">Pagado</th><th class="num">Pendiente</th><th>Estatus</th></tr></thead>
+            <tbody id="m-estado-cargos"></tbody>
+          </table>
+        </div>
+        <h3 style="margin-top: 1rem">Abonos</h3>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Recibo</th><th>Fecha</th><th>Aplicado a</th><th class="num">Monto</th><th>Método</th><th>Referencia</th></tr></thead>
+            <tbody id="m-estado-abonos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CARGOS ==================== -->
+    <section id="s-cargos" class="oculto">
+      <div class="dos-columnas">
+        <div class="tarjeta">
+          <h3>Generar cuotas mensuales</h3>
+          <p class="suave">Crea la cuota del mes a todos los miembros activos que aún no la tengan.</p>
+          <form id="f-mensuales">
+            <div class="fila">
+              <div class="campo"><label>Mes</label><select name="mes" id="c-mes"></select></div>
+              <div class="campo"><label>Año</label><input name="anio" type="number" min="2000" max="2100" required id="c-anio"></div>
+            </div>
+            <div class="campo"><label>Fecha de vencimiento (opcional)</label><input name="fecha_vencimiento" type="date"></div>
+            <button class="btn" type="submit">Generar cuotas</button>
+          </form>
+        </div>
+        <div class="tarjeta">
+          <h3>Cargo extraordinario</h3>
+          <form id="f-extra">
+            <div class="campo"><label>Concepto</label><input name="concepto" maxlength="150" required placeholder="Ej. Cooperación evento anual"></div>
+            <div class="fila">
+              <div class="campo"><label>Monto</label><input name="monto" type="number" min="0.01" step="0.01" required></div>
+              <div class="campo"><label>Vencimiento (opcional)</label><input name="fecha_vencimiento" type="date"></div>
+            </div>
+            <div class="campo"><label>Asignar a</label><select name="destino" id="c-destino"></select></div>
+            <button class="btn" type="submit">Emitir cargo</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <div class="acciones" style="justify-content: space-between">
+          <h3>Cargos emitidos</h3>
+          <div class="acciones">
+            <select id="c-filtro-miembro" style="width: auto"></select>
+            <select id="c-filtro-estatus" style="width: auto">
+              <option value="">Todos los estatus</option>
+              <option>PENDIENTE</option><option>PARCIAL</option><option>LIQUIDADO</option>
+            </select>
+          </div>
+        </div>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>#</th><th>Miembro</th><th>Concepto</th><th>Emisión</th><th class="num">Importe</th><th class="num">Pagado</th><th class="num">Pendiente</th><th>Estatus</th></tr></thead>
+            <tbody id="t-cargos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGOS ==================== -->
+    <section id="s-pagos" class="oculto">
+      <div class="tarjeta">
+        <h3>Registrar pago o parcialidad</h3>
+        <form id="f-pago">
+          <div class="fila">
+            <div class="campo"><label>Miembro</label><select name="id_usuario" id="p-miembro" required></select></div>
+            <div class="campo"><label>Método de pago</label>
+              <select name="metodo_pago" required>
+                <option>EFECTIVO</option><option>TRANSFERENCIA</option><option>TARJETA</option>
+              </select>
+            </div>
+            <div class="campo"><label>Referencia (opcional)</label><input name="referencia" maxlength="80"></div>
+          </div>
+          <p class="suave">Escribe cuánto se abona a cada cargo. Puedes dejar en blanco los que no se pagan hoy.</p>
+          <div class="tabla-scroll">
+            <table>
+              <thead><tr><th>#</th><th>Concepto</th><th>Estatus</th><th class="num">Pendiente</th><th class="num" style="width: 170px">Abono</th><th></th></tr></thead>
+              <tbody id="p-cargos"><tr class="vacio"><td colspan="6">Selecciona un miembro</td></tr></tbody>
+              <tfoot><tr><td colspan="4" class="derecha">Total del recibo</td><td class="num" id="p-total">$0.00</td><td></td></tr></tfoot>
+            </table>
+          </div>
+          <div class="acciones" style="margin-top: 1rem"><button class="btn" type="submit">Registrar pago</button></div>
+        </form>
+      </div>
+
+      <div class="tarjeta oculto" id="p-recibo"></div>
+
+      <div class="tarjeta">
+        <h3>Recibos recientes</h3>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Recibo</th><th>Fecha</th><th>Miembro</th><th>Método</th><th>Referencia</th><th class="num">Monto</th><th>Capturó</th></tr></thead>
+            <tbody id="t-pagos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EGRESOS ==================== -->
+    <section id="s-egresos" class="oculto">
+      <div class="indicadores">
+        <div class="indicador destacado"><div class="etiqueta">Fondo disponible actual</div><div class="valor" id="e-fondo">—</div></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Registrar egreso</h3>
+        <form id="f-egreso">
+          <div class="fila">
+            <div class="campo"><label>Concepto</label><input name="concepto" maxlength="150" required></div>
+            <div class="campo"><label>Categoría</label>
+              <input name="categoria" maxlength="60" required list="categorias">
+              <datalist id="categorias">
+                <option>Mantenimiento</option><option>Papelería</option><option>Eventos</option><option>Servicios</option>
+              </datalist>
+            </div>
+          </div>
+          <div class="fila">
+            <div class="campo"><label>Monto</label><input name="monto" type="number" min="0.01" step="0.01" required></div>
+            <div class="campo"><label>Fecha (vacío = ahora)</label><input name="fecha_egreso" type="date"></div>
+            <div class="campo"><label>Folio / comprobante</label><input name="comprobante_ref" maxlength="100"></div>
+          </div>
+          <button class="btn" type="submit">Registrar egreso</button>
+        </form>
+      </div>
+      <div class="tarjeta">
+        <h3>Egresos registrados</h3>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Folio</th><th>Fecha</th><th>Categoría</th><th>Concepto</th><th>Comprobante</th><th class="num">Monto</th></tr></thead>
+            <tbody id="t-egresos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CORTE DE CAJA ==================== -->
+    <section id="s-corte" class="oculto imprimible">
+      <div class="tarjeta no-imprimir">
+        <h3>Corte de caja por rango de fechas</h3>
+        <form id="f-corte">
+          <div class="fila">
+            <div class="campo"><label>Fecha inicio</label><input name="inicio" type="date" required></div>
+            <div class="campo"><label>Fecha fin</label><input name="fin" type="date" required id="k-fin"></div>
+          </div>
+          <div class="acciones">
+            <button class="btn" type="submit">Generar corte</button>
+            <button class="btn secundario" type="button" id="k-csv" disabled>Exportar CSV (Excel)</button>
+            <button class="btn secundario" type="button" id="k-pdf" disabled>Imprimir / Guardar PDF</button>
+            <button class="btn secundario" type="button" id="k-guardar" disabled>Guardar en bitácora</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="k-reporte" class="oculto">
+        <div class="solo-impresion">
+          <h2>Corte de caja</h2>
+          <p id="k-impreso"></p>
+        </div>
+        <h3 id="k-titulo"></h3>
+        <div class="indicadores">
+          <div class="indicador"><div class="etiqueta">a) Saldo inicial</div><div class="valor" id="k-inicial"></div></div>
+          <div class="indicador"><div class="etiqueta">b) Ingresos del periodo</div><div class="valor positivo" id="k-ingresos"></div></div>
+          <div class="indicador"><div class="etiqueta">c) Egresos del periodo</div><div class="valor negativo" id="k-egresos"></div></div>
+          <div class="indicador"><div class="etiqueta">d) Flujo neto</div><div class="valor" id="k-flujo"></div></div>
+          <div class="indicador destacado"><div class="etiqueta">Saldo final en caja</div><div class="valor" id="k-final"></div></div>
+        </div>
+
+        <div class="dos-columnas">
+          <div class="tarjeta">
+            <h3>Ingresos por método de pago</h3>
+            <table>
+              <thead><tr><th>Método</th><th class="num">Recibos</th><th class="num">Total</th></tr></thead>
+              <tbody id="k-metodos"></tbody>
+            </table>
+          </div>
+          <div class="tarjeta">
+            <h3>Egresos por categoría</h3>
+            <table>
+              <thead><tr><th>Categoría</th><th class="num">Movimientos</th><th class="num">Total</th></tr></thead>
+              <tbody id="k-categorias"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>Detalle de ingresos</h3>
+          <div class="tabla-scroll">
+            <table>
+              <thead><tr><th>Recibo</th><th>Fecha</th><th>Socio</th><th>Miembro</th><th>Concepto</th><th>Método</th><th class="num">Monto</th></tr></thead>
+              <tbody id="k-det-ingresos"></tbody>
+              <tfoot><tr><td colspan="6" class="derecha">Total ingresos</td><td class="num" id="k-tot-ingresos"></td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>Detalle de egresos</h3>
+          <div class="tabla-scroll">
+            <table>
+              <thead><tr><th>Folio</th><th>Fecha</th><th>Categoría</th><th>Concepto</th><th>Comprobante</th><th class="num">Monto</th></tr></thead>
+              <tbody id="k-det-egresos"></tbody>
+              <tfoot><tr><td colspan="5" class="derecha">Total egresos</td><td class="num" id="k-tot-egresos"></td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi estado de cuenta — Asociación</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <span class="titulo">Portal del Socio</span>
+    <span class="usuario">
+      <span id="nombre-usuario"></span>
+      <button class="btn chico claro" id="salir">Cerrar sesión</button>
+    </span>
+  </header>
+
+  <main>
+    <h2>Mi estado de cuenta</h2>
+    <p class="suave" id="datos-socio"></p>
+
+    <div class="indicadores">
+      <div class="indicador">
+        <div class="etiqueta">Total cargado</div>
+        <div class="valor" id="i-cargado">—</div>
+      </div>
+      <div class="indicador">
+        <div class="etiqueta">Total pagado</div>
+        <div class="valor positivo" id="i-pagado">—</div>
+      </div>
+      <div class="indicador destacado">
+        <div class="etiqueta">Saldo pendiente</div>
+        <div class="valor" id="i-saldo">—</div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Mis cuotas y cargos</h3>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Concepto</th><th>Tipo</th><th>Emisión</th><th>Vence</th>
+              <th class="num">Importe</th><th class="num">Pagado</th>
+              <th class="num">Pendiente</th><th>Estatus</th>
+            </tr>
+          </thead>
+          <tbody id="t-cargos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Historial de abonos</h3>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Recibo</th><th>Fecha</th><th>Aplicado a</th>
+              <th class="num">Monto</th><th>Método</th><th>Referencia</th>
+            </tr>
+          </thead>
+          <tbody id="t-abonos"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      api, exigirRol, sesion, dinero, fechaCorta, esc, estado, llenarTabla, avisar,
+    } from '/js/api.js';
+
+    // Solo socios: si no hay sesión o es admin, regresa al login
+    const s = exigirRol('MIEMBRO');
+    document.getElementById('nombre-usuario').textContent = s.usuario.nombre_completo;
+    document.getElementById('salir').onclick = () => sesion.cerrar();
+
+    try {
+      // El servidor identifica al socio por su token: no se envía ningún id
+      const ec = await api('/api/portal/estado-cuenta');
+
+      // Encabezado
+      document.getElementById('datos-socio').textContent =
+        `Socio ${ec.socio.numero_socio} · Cuota mensual: ${dinero(ec.socio.cuota_mensual_base)}`;
+
+      // Indicadores
+      document.getElementById('i-cargado').textContent = dinero(ec.resumen.total_cargado);
+      document.getElementById('i-pagado').textContent = dinero(ec.resumen.total_pagado);
+      const saldo = document.getElementById('i-saldo');
+      saldo.textContent = dinero(ec.resumen.saldo_pendiente);
+      saldo.classList.add(Number(ec.resumen.saldo_pendiente) > 0 ? 'negativo' : 'positivo');
+
+      // Tabla de cargos
+      llenarTabla(document.getElementById('t-cargos'), ec.cargos, 8, (c) => `
+        <tr>
+          <td>${esc(c.concepto)}</td>
+          <td>${c.tipo_cargo === 'CUOTA_MENSUAL' ? 'Cuota mensual' : 'Extraordinario'}</td>
+          <td>${fechaCorta(c.fecha_emision)}</td>
+          <td>${fechaCorta(c.fecha_vencimiento)}</td>
+          <td class="num">${dinero(c.monto_total)}</td>
+          <td class="num">${dinero(c.monto_pagado)}</td>
+          <td class="num">${dinero(c.saldo_pendiente)}</td>
+          <td>${estado(c.estatus)}</td>
+        </tr>`);
+
+      // Tabla de abonos
+      llenarTabla(document.getElementById('t-abonos'), ec.abonos, 6, (a) => `
+        <tr>
+          <td>#${a.id_pago}</td>
+          <td>${fechaCorta(a.fecha_pago)}</td>
+          <td>${esc(a.concepto)}</td>
+          <td class="num">${dinero(a.monto_abonado)}</td>
+          <td>${esc(a.metodo_pago)}</td>
+          <td>${esc(a.referencia ?? '—')}</td>
+        </tr>`);
+    } catch (err) {
+      avisar(err.message, 'error');
+    }
+  </script>
+</body>
+</html>
